@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+/* Bus marker base */
+.bus-marker {
+  cursor: pointer;
+}
+
+.bus-marker svg {
+  overflow: visible;
+}
+
+.uncertainty-ring {
+  transform-origin: center;
+  transition: r 0.3s ease, opacity 0.3s ease;
+}
+
+/* User location pulse */
+@keyframes location-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.8); opacity: 0; }
+}
+
+.user-location-pulse {
+  animation: location-pulse 2s ease-in-out infinite;
+}
+
+/* Drawer slide */
+.drawer-enter {
+  transform: translateY(100%);
+}
+.drawer-enter-active {
+  transform: translateY(0);
+  transition: transform 0.25s ease-out;
+}
+.drawer-exit-active {
+  transform: translateY(100%);
+  transition: transform 0.2s ease-in;
+}
