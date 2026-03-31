@@ -17,6 +17,8 @@ const UIUC_ZOOM = 13.5;
 
 export type MapProps = {
   vehicles: MTDVehicle[];
+  serverTimeMs: number;
+  clientFetchTimeMs: number;
   shapeMap: Map<string, MTDShapePoint[]>;
   routes: MTDRoute[];
   activeRouteIds: Set<string>;
@@ -32,10 +34,11 @@ function getRouteColor(routeId: string, routes: MTDRoute[]): string {
 function createMarkerElement(color: string): HTMLDivElement {
   const el = document.createElement('div');
   el.className = 'bus-marker';
+  // SVG is 36x36 but the ring overflows — overflow:visible lets it expand freely.
   el.innerHTML = `
-    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
       <circle class="uncertainty-ring" cx="18" cy="18" r="14"
-        stroke="${color}" stroke-width="1.5" stroke-dasharray="4 3" fill="none" opacity="0.4"/>
+        stroke="${color}" stroke-width="1.5" stroke-dasharray="4 3" fill="none" opacity="0.6"/>
       <circle cx="18" cy="18" r="9" fill="${color}" />
       <circle cx="18" cy="18" r="5" fill="white" opacity="0.3" />
     </svg>
@@ -46,14 +49,16 @@ function createMarkerElement(color: string): HTMLDivElement {
 function updateMarkerConfidence(el: HTMLElement, confidence: number): void {
   const ring = el.querySelector('.uncertainty-ring');
   if (!(ring instanceof SVGCircleElement)) return;
-  // Ring radius: 14 at full confidence → 22 at zero confidence
-  const radius = 14 + (1 - confidence) * 8;
+  // Ring radius: 14 at full confidence → 40 at zero confidence (26px range)
+  const radius = 14 + (1 - confidence) * 26;
   ring.setAttribute('r', String(radius.toFixed(1)));
-  ring.setAttribute('opacity', String((0.2 + confidence * 0.5).toFixed(2)));
+  ring.setAttribute('opacity', String((0.1 + confidence * 0.6).toFixed(2)));
 }
 
 export function Map({
   vehicles,
+  serverTimeMs,
+  clientFetchTimeMs,
   shapeMap,
   routes,
   activeRouteIds,
@@ -229,7 +234,7 @@ export function Map({
 
         const shape = shapeMap.get(vehicle.trip.shape_id) ?? [];
         const prev = prevSnapshotRef.current.get(vehicle.vehicle_id) ?? null;
-        const ghost = ghostEngine(vehicle, prev, shape, now);
+        const ghost = ghostEngine(vehicle, prev, shape, serverTimeMs, clientFetchTimeMs, now);
 
         marker.setLngLat([ghost.lon, ghost.lat]);
         updateMarkerConfidence(marker.getElement() as HTMLElement, ghost.confidence);
@@ -242,7 +247,7 @@ export function Map({
     return () => {
       cancelAnimationFrame(rafRef.current);
     };
-  }, [vehicles, shapeMap, activeRouteIds, routes, onBusClick]);
+  }, [vehicles, serverTimeMs, clientFetchTimeMs, shapeMap, activeRouteIds, routes, onBusClick]);
 
   // --- User location marker ---
   useEffect(() => {
