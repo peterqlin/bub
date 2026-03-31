@@ -11,7 +11,10 @@ import { useUserLocation } from './hooks/useUserLocation';
 import type { MTDVehicle } from './lib/mtdTypes';
 
 export default function App() {
-  const { data: vehicles = [], isError: vehiclesError } = useVehicles();
+  const { data: snapshot, isError: vehiclesError } = useVehicles();
+  const vehicles = snapshot?.vehicles ?? [];
+  const serverTimeMs = snapshot?.serverTimeMs ?? Date.now();
+  const clientFetchTimeMs = snapshot?.clientFetchTimeMs ?? Date.now();
   const { data: routes = [], isError: routesError } = useRoutes();
   const [activeRouteIds, setActiveRouteIds] = useState<Set<string>>(new Set());
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -49,6 +52,8 @@ export default function App() {
     <div className="relative w-screen h-screen overflow-hidden bg-slate-900">
       <Map
         vehicles={vehicles}
+        serverTimeMs={serverTimeMs}
+        clientFetchTimeMs={clientFetchTimeMs}
         shapeMap={shapeMap}
         routes={routes}
         activeRouteIds={activeRouteIds}

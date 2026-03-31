@@ -57,7 +57,7 @@ export type MTDRoute = {
 };
 
 // API response wrappers
-export type VehiclesResponse  = { vehicles: MTDVehicle[] };
+export type VehiclesResponse  = { vehicles: MTDVehicle[]; time: string };
 export type ShapesResponse    = { shapes: MTDShapePoint[] };
 export type StopsResponse     = { stops: MTDStop[] };
 export type RoutesResponse    = { routes: MTDRoute[] };
