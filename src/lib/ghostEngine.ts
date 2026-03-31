@@ -16,10 +16,14 @@ export function ghostEngine(
   vehicle: MTDVehicle,
   prevVehicle: MTDVehicle | null,
   shape: MTDShapePoint[],
+  serverTimeMs: number,
+  clientFetchTimeMs: number,
   nowMs: number,
 ): GhostPosition {
   const lastUpdatedMs = new Date(vehicle.last_updated).getTime();
-  const elapsedS = Math.max(0, (nowMs - lastUpdatedMs) / 1000);
+  const dataAgeAtFetch = serverTimeMs - lastUpdatedMs;
+  const timeSinceFetch = nowMs - clientFetchTimeMs;
+  const elapsedS = Math.max(0, (dataAgeAtFetch + timeSinceFetch) / 1000);
   const confidence = Math.max(0, 1 - elapsedS / CONFIDENCE_DECAY_S);
 
   // No shape — fall back to raw GPS position
